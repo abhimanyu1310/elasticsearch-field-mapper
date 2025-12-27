@@ -1,0 +1,24 @@
+{
+  "mapping": {
+    "employee_id": "EMP-{{name}}",
+    "full_address": "{{area}}-{{location}}",
+    "email": "{{name}}@company.com",
+    "department_code": "DEPT-{{gender}}-{{age}}",
+    "address_details": [
+      {
+        "line_1": "{{area}}-suffix",
+        "line_2": "prefix-{{location}}",
+        "full_line": "{{area}}-{{location}}-{{company}}"
+      }
+    ]
+  },
+  "fields": {
+    "name": "John",
+    "age": "30",
+    "gender": "M",
+    "company": ["TechCorp", "DataInc", "CloudSys"],
+    "area": ["Street A", "Street B", "Street C"],
+    "location": ["Jaipur", "Delhi", "Mumbai"]
+  },
+  "indexName": "employee_test"
+}

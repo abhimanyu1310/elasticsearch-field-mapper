@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ES Mapping Module</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066ff;
+            --primary-hover: #0052cc;
+            --success: #00875a;
+            --danger: #de350b;
+            --text-primary: #172b4d;
+            --text-secondary: #5e6c84;
+            --border: #dfe1e6;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f5f7;
+            --bg-hover: #ebecf0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary) 0%, #0052cc 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .nav-section {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            transition: all 0.15s;
+            background: var(--bg-primary);
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .form-field select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235e6c84' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        .action-buttons {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-content: start;
+        }
+
+        .panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .panel-body {
+            padding: 16px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            resize: vertical;
+            line-height: 1.6;
+            background: var(--bg-secondary);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+            background: var(--bg-primary);
+        }
+
+        /* Result Panel */
+        .result-panel {
+            grid-column: 1 / -1;
+        }
+
+        .result-tabs {
+            display: flex;
+            gap: 2px;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-tab {
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .result-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .result-tab:hover:not(.active) {
+            color: var(--text-primary);
+        }
+
+        .result-content {
+            padding: 16px;
+        }
+
+        .result-item {
+            display: none;
+        }
+
+        .result-item.active {
+            display: block;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            font-family: 'Monaco', 'Menlo', monospace;
+            margin: 0;
+        }
+
+        .copy-btn {
+            margin-top: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Alert */
+        .alert {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.2s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.success {
+            background: #e3fcef;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .alert.error {
+            background: #ffebe6;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .info-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* Documentation Dropdown */
+        .docs-dropdown {
+            position: relative;
+        }
+
+        .docs-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 280px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .docs-menu.active {
+            display: block;
+            animation: dropdownSlide 0.2s ease;
+        }
+
+        @keyframes dropdownSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .docs-menu-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .docs-menu-list {
+            padding: 8px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .docs-menu-item {
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .docs-menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .docs-menu-item .icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .docs-menu-item .title {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .docs-menu-item .badge-new {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                height: 100vh;
+                z-index: 100;
+                transition: left 0.3s;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <h1>
+                    <div class="brand-icon">⚡</div>
+                    ES Mapper
+                </h1>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Configuration</div>
+
+                <div class="form-field">
+                    <label>Index Name</label>
+                    <input type="text" id="indexName" placeholder="employee_data" value="employee_data">
+                </div>
+
+                <div class="form-field">
+                    <label>Operation Type</label>
+                    <select id="operationType">
+                        <option value="insert">Insert</option>
+                        <option value="update">Update</option>
+                    </select>
+                </div>
+
+                <div class="form-field" id="docIdGroup" style="display: none;">
+                    <label>Document ID</label>
+                    <input type="text" id="docId" placeholder="doc_123">
+                </div>
+
+                <div class="form-field">
+                    <label>Extract Field (Optional)</label>
+                    <input type="text" id="extractFieldName" placeholder="e.g., address">
+                    <div class="info-hint">Leave empty to generate full query</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="processMapping()">
+                    <span>⚡</span> Generate
+                </button>
+                <button class="btn btn-secondary" onclick="loadExample()">
+                    <span>📥</span> Load Example
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    <span>🗑️</span> Clear
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="page-title">Elasticsearch Mapping Module</div>
+                <div class="top-actions">
+                    <div class="docs-dropdown">
+                        <div class="btn-icon" onclick="toggleDocs()" title="Documentation">📖</div>
+                        <div class="docs-menu" id="docsMenu">
+                            <div class="docs-menu-header">📚 Documentation</div>
+                            <div class="docs-menu-list">
+                                <a href="/docs/DEVELOPER_GUIDE.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">👨‍💻</span>
+                                    <span class="title">Developer Guide</span>
+                                </a>
+                                <a href="/docs/MODULE_OVERVIEW.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">🎯</span>
+                                    <span class="title">Module Overview</span>
+                                </a>
+                                <a href="/docs/FIELD_EXTRACTION_GUIDE.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">🔍</span>
+                                    <span class="title">Field Extraction Guide</span>
+                                </a>
+                                <a href="/docs/PARTIAL_PLACEHOLDERS_EXAMPLES.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">✨</span>
+                                    <span class="title">Placeholder Examples</span>
+                                </a>
+                                <a href="/docs/QUICK_START.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">📘</span>
+                                    <span class="title">Quick Start</span>
+                                </a>
+                                <a href="/docs/README.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">📄</span>
+                                    <span class="title">README</span>
+                                </a>
+                                <a href="/docs/UI_DESIGN_IMPROVEMENTS.md" target="_blank" class="docs-menu-item">
+                                    <span class="icon">🎨</span>
+                                    <span class="title">UI Design Guide</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-icon" title="Settings">⚙️</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Mapping Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>🗂️</span> Mapping Template
+                        </div>
+                        <span class="badge">JSON</span>
+                    </div>
+                    <div class="panel-body">
+                        <textarea id="mapping" placeholder='{
+  "employee_name": "{{name}}",
+  "age": "{{age}}",
+  "address": [{
+    "street": "{{streets}}",
+    "city": "{{cities}}"
+  }]
+}'></textarea>
+                        <div class="info-hint">Use {{placeholder}} syntax for dynamic fields</div>
+                    </div>
+                </div>
+
+                <!-- Fields Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>📋</span> Field Data
+                        </div>
+                        <span class="badge">JSON</span>
+                    </div>
+                    <div class="panel-body">
+                        <textarea id="fields" placeholder='{
+  "name": "John Doe",
+  "age": "30",
+  "streets": ["Street A", "Street B"],
+  "cities": ["City X", "City Y"]
+}'></textarea>
+                        <div class="info-hint">Provide source data (arrays supported)</div>
+                    </div>
+                </div>
+
+                <!-- Result Panel -->
+                <div class="panel result-panel" id="resultSection" style="display: none;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>✨</span> Generated Output
+                        </div>
+                    </div>
+
+                    <div class="result-tabs">
+                        <div class="result-tab active" onclick="switchTab(0)">Action</div>
+                        <div class="result-tab" onclick="switchTab(1)">Document</div>
+                        <div class="result-tab" onclick="switchTab(2)">Bulk Query</div>
+                    </div>
+
+                    <div class="result-content">
+                        <div class="result-item active">
+                            <pre id="actionResult"></pre>
+                            <button class="copy-btn" onclick="copyToClipboard('actionResult')">📋 Copy</button>
+                        </div>
+                        <div class="result-item">
+                            <pre id="documentResult"></pre>
+                            <button class="copy-btn" onclick="copyToClipboard('documentResult')">📋 Copy</button>
+                        </div>
+                        <div class="result-item">
+                            <pre id="bulkQueryResult"></pre>
+                            <button class="copy-btn" onclick="copyToClipboard('bulkQueryResult')">📋 Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert"></div>
+
+    <script>
+        // Tab switching
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.result-tab');
+            const items = document.querySelectorAll('.result-item');
+
+            tabs.forEach((tab, i) => {
+                if (i === index) {
+                    tab.classList.add('active');
+                    items[i].classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                    items[i].classList.remove('active');
+                }
+            });
+        }
+
+        // Show/hide document ID field
+        document.getElementById('operationType').addEventListener('change', function() {
+            const docIdGroup = document.getElementById('docIdGroup');
+            docIdGroup.style.display = this.value === 'update' ? 'block' : 'none';
+        });
+
+        // Load example data
+        function loadExample() {
+            fetch('/api/example')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('mapping').value = JSON.stringify(data.data.mapping, null, 2);
+                        document.getElementById('fields').value = JSON.stringify(data.data.fields, null, 2);
+                        document.getElementById('indexName').value = data.data.indexName;
+                        showAlert('Example loaded', 'success');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error: ' + error.message, 'error');
+                });
+        }
+
+        // Clear all inputs
+        function clearAll() {
+            document.getElementById('mapping').value = '';
+            document.getElementById('fields').value = '';
+            document.getElementById('indexName').value = 'employee_data';
+            document.getElementById('docId').value = '';
+            document.getElementById('extractFieldName').value = '';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        // Process mapping
+        function processMapping() {
+            const mapping = document.getElementById('mapping').value;
+            const fields = document.getElementById('fields').value;
+            const indexName = document.getElementById('indexName').value;
+            const operationType = document.getElementById('operationType').value;
+            const docId = document.getElementById('docId').value;
+            const extractFieldName = document.getElementById('extractFieldName').value.trim();
+
+            if (!mapping || !fields) {
+                showAlert('Please fill in mapping and fields', 'error');
+                return;
+            }
+
+            if (!extractFieldName && !indexName) {
+                showAlert('Please fill in index name or specify field', 'error');
+                return;
+            }
+
+            try {
+                JSON.parse(mapping);
+                JSON.parse(fields);
+            } catch (e) {
+                showAlert('Invalid JSON: ' + e.message, 'error');
+                return;
+            }
+
+            const requestBody = {
+                mapping: mapping,
+                fields: fields,
+                indexName: indexName,
+                operationType: operationType,
+                docId: docId
+            };
+
+            if (extractFieldName) {
+                requestBody.fieldName = extractFieldName;
+            }
+
+            fetch('/api/map', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayResult(data.data, extractFieldName);
+                    showAlert('Generated successfully', 'success');
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showAlert('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Display result
+        function displayResult(data, isFieldExtraction) {
+            const resultSection = document.getElementById('resultSection');
+
+            if (isFieldExtraction) {
+                document.getElementById('actionResult').textContent = JSON.stringify({field: data.field}, null, 2);
+                document.getElementById('documentResult').textContent = JSON.stringify(data.value, null, 2);
+                document.getElementById('bulkQueryResult').textContent = JSON.stringify(data, null, 2);
+            } else {
+                document.getElementById('actionResult').textContent = data.formatted.action;
+                document.getElementById('documentResult').textContent = data.formatted.document;
+                document.getElementById('bulkQueryResult').textContent = data.bulkQuery;
+            }
+
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            const icon = type === 'success' ? '✓' : '✕';
+
+            alertBox.className = 'alert ' + type;
+            alertBox.innerHTML = '<strong>' + icon + '</strong> ' + message;
+            alertBox.style.display = 'flex';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showAlert('Copied to clipboard', 'success');
+            }).catch(err => {
+                showAlert('Failed to copy', 'error');
+            });
+        }
+
+        // Toggle documentation dropdown
+        function toggleDocs() {
+            const menu = document.getElementById('docsMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.docs-dropdown');
+            const menu = document.getElementById('docsMenu');
+
+            if (dropdown && !dropdown.contains(event.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // Load example on page load
+        window.addEventListener('load', () => {
+            loadExample();
+        });
+    </script>
+</body>
+</html>

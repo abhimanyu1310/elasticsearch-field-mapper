@@ -1,0 +1,88 @@
+I am working on a module where:
+
+	- I will have different kinds of data, meaning the data will contain different types of fields.
+	- I will have multiple Elasticsearch indices with different structures, and their mappings will also be different.
+	- In the project, I want to create a module where I can map my input data to the fields of an Elasticsearch index, and then when I run the module’s function, it   should replace values according to the mapping and generate an Elasticsearch insertion/update query.
+
+For example, I have the following fields:
+name, age, gender, salary, company, area, location
+
+I will map these data points with the structure of my Elasticsearch index "employee_data",
+mapping_data = {
+	"e_name" : {{name}},
+	"ageOfEmp" : {{age}},
+	"gen" : {{gender}},
+	"comp" :[
+				{{company}}
+			],
+	"address" : [
+				{
+					"line_1" : {{area}},
+					"city" : {{location}}
+				}
+			]
+}
+
+here,
+comp => it is an array
+address => it is an array of json => nested object of ES. when I am mapping "line_1" with {{area}}, it means, since address is an array of json so it will look  like this,
+"address" : [
+	{
+		"line_1" : {{area[0]}},
+		"city" : {{city[0]}}
+	},
+	{
+		"line_1" : {{area[1]}},
+		"city" : {{city[1]}}
+	},
+	{
+		"line_1" : {{area[2]}},
+		"city" : {{city[2]}}
+	}
+]
+
+now, we will pass mapping_data variable and index name in a function and function will return the query string of ES,
+
+Function calling
+query_string = webform_mapping(mapping_data, fields_array, "employee_data")
+
+Function Declaration
+webform_mapping(mapping, fields, index)
+
+here field_array structure is as follows,
+field_array["name"] = "Abhimanyu",
+field_array["age"] = "30",
+field_array["gender"] = "male",
+field_array["company"] = ["A", "B", "C"],
+field_array["area"] = ["near this", "near that", "behind it"],
+field_array["location"] = ["Jaipur", "Delhi", "Bikaner"]
+
+I can give this kind of inputs as well, "line_1": "{{area}}-{{location}}", "line_1": "{{area}}-postfix", "line_1": "prefix-{{location}}"
+
+write the code.
+- no need to actually insert it into ES
+- just a nodejs code
+- for GUI, you can use simple HTML where I can give input for fields and mapping and index name
+- run in docker. I have installed docker desktop in my laptop
+
+
+---------
+
+now, using same mapping and field array, I want to get value of specific field, like,
+- if I pass "e_name" as 4th parameter in webform_mapping function, then it should return { "field" : "e_name", "value" : "Abhimanyu"}
+- if I pass "address" as 4th parameter in webform_mapping function, then it should return { "field" : "address", "value" : [
+    {
+      "line_1": "near this",
+      "city": "Jaipur"
+    },
+    {
+      "line_1": "near that",
+      "city": "Delhi"
+    },
+    {
+      "line_1": "behind it",
+      "city": "Bikaner"
+    }
+  ]}
+
+- if, field_array does not have required dynamic variable to generate value then it should return error. {"error" : "required fields {{fieldname_1}}, {{field_name2}} do not exit in fields array"}

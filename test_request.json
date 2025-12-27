@@ -1,0 +1,25 @@
+{
+  "mapping": {
+    "e_name": "{{name}}",
+    "ageOfEmp": "{{age}}",
+    "gen": "{{gender}}",
+    "comp": [
+      "{{company}}"
+    ],
+    "address": [
+      {
+        "line_1": "{{area}}",
+        "city": "{{location}}"
+      }
+    ]
+  },
+  "fields": {
+    "name": "Abhimanyu",
+    "age": "30",
+    "gender": "male",
+    "company": ["A", "B", "C"],
+    "area": ["near this", "near that", "behind it"],
+    "location": ["Jaipur", "Delhi", "Bikaner"]
+  },
+  "indexName": "employee_data"
+}
